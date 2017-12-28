@@ -1732,7 +1732,10 @@ public class PhoneWindowManager implements WindowManagerPolicy {
     }
 
     private void backLongPress() {
-        if (hasLongPressOnBackBehavior()) {
+        if (unpinActivity()) {
+            mBackKeyHandled = true;
+            performHapticFeedback(HapticFeedbackConstants.LONG_PRESS, "Back - Long Press");
+        } else if (hasLongPressOnBackBehavior()) {
             mBackKeyHandled = true;
 
             long now = SystemClock.uptimeMillis();
@@ -2981,7 +2984,7 @@ public class PhoneWindowManager implements WindowManagerPolicy {
 
         @Override
         boolean supportLongPress() {
-            return hasLongPressOnBackBehavior();
+            return hasLongPressOnBackBehavior() || isScreenPinnedWithoutNavbar();
         }
 
         @Override
@@ -4420,6 +4423,25 @@ public class PhoneWindowManager implements WindowManagerPolicy {
         return false;
     }
 
+    private boolean isScreenPinnedWithoutNavbar() {
+        return !hasNavigationBar()
+                && mActivityTaskManagerInternal != null
+                && mActivityTaskManagerInternal.getLockTaskModeState()
+                        == ActivityManager.LOCK_TASK_MODE_PINNED;
+    }
+
+    private boolean unpinActivity() {
+        if (!isScreenPinnedWithoutNavbar()) {
+            return false;
+        }
+        try {
+            ActivityTaskManager.getService().stopSystemLockTaskMode();
+            return true;
+        } catch (RemoteException e) {
+            return false;
+        }
+    }
+
     // TODO(b/117479243): handle it in InputPolicy
     /** {@inheritDoc} */
     @Override
@@ -5193,7 +5215,8 @@ public class PhoneWindowManager implements WindowManagerPolicy {
                     mWindowManagerInternal.moveFocusToAdjacentEmbeddedActivityIfNeeded();
                     mBackKeyHandled = false;
                 } else {
-                    if (!hasLongPressOnBackBehavior()) {
+                    if (!mBackKeyHandled && !hasLongPressOnBackBehavior()
+                            && !isScreenPinnedWithoutNavbar()) {
                         mBackKeyHandled |= backKeyPress();
                     }
                     // Don't pass back press to app if we've already handled it via long press

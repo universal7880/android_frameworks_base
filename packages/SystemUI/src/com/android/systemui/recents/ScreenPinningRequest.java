@@ -296,7 +296,9 @@ public class ScreenPinningRequest implements
                     mNavigationBarControllerLazy.get().isOverviewEnabled(displayId);
             boolean touchExplorationEnabled = mAccessibilityService.isTouchExplorationEnabled();
             int descriptionStringResId;
-            if (QuickStepContract.isGesturalMode(mNavBarMode)) {
+            if (!hasSoftNavigationBar(displayId)) {
+                descriptionStringResId = R.string.screen_pinning_description_no_navbar;
+            } else if (QuickStepContract.isGesturalMode(mNavBarMode)) {
                 descriptionStringResId = R.string.screen_pinning_description_gestural;
             } else if (overviewEnabled) {
                 mLayout.findViewById(R.id.screen_pinning_recents_group).setVisibility(VISIBLE);
