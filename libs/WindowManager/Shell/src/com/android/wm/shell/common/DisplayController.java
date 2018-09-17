@@ -518,6 +518,9 @@ public class DisplayController {
 
         private void setInsets(InsetsState state) {
             mInsetsState = state;
+            if (mDisplayId == Display.DEFAULT_DISPLAY) {
+                mDisplayLayout.updateDefaultDisplayNavigationBar(mContext);
+            }
             mDisplayLayout.setInsets(mContext.getResources(), state);
         }
     }

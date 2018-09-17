@@ -222,6 +222,8 @@ public interface StatusBarManagerInternal {
      */
     void setNavigationBarLumaSamplingEnabled(int displayId, boolean enable);
 
+    void onNavigationBarAvailabilityChanged(int displayId);
+
     /**
      * Sets the system-wide callback for UDFPS refresh rate changes.
      *

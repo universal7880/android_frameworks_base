@@ -35,6 +35,7 @@ import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.os.SystemProperties;
+import android.os.UserHandle;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Size;
@@ -49,6 +50,8 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.internal.R;
 import com.android.internal.policy.SystemBarUtils;
+
+import lineageos.providers.LineageSettings;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -459,16 +462,29 @@ public class DisplayLayout {
         }
     }
 
+    void updateDefaultDisplayNavigationBar(Context context) {
+        mHasNavigationBar = hasDefaultDisplayNavigationBar(context);
+    }
+
+    private static boolean hasDefaultDisplayNavigationBar(Context context) {
+        if (LineageSettings.System.getIntForUser(context.getContentResolver(),
+                LineageSettings.System.FORCE_SHOW_NAVBAR, 0,
+                UserHandle.USER_CURRENT) == 1) {
+            return true;
+        }
+        // Allow a system property to override this. Used by the emulator.
+        final String navBarOverride = SystemProperties.get("qemu.hw.mainkeys");
+        if ("1".equals(navBarOverride)) {
+            return false;
+        } else if ("0".equals(navBarOverride)) {
+            return true;
+        }
+        return context.getResources().getBoolean(R.bool.config_showNavigationBar);
+    }
+
     static boolean hasNavigationBar(DisplayInfo info, Context context, int displayId) {
         if (displayId == Display.DEFAULT_DISPLAY) {
-            // Allow a system property to override this. Used by the emulator.
-            final String navBarOverride = SystemProperties.get("qemu.hw.mainkeys");
-            if ("1".equals(navBarOverride)) {
-                return false;
-            } else if ("0".equals(navBarOverride)) {
-                return true;
-            }
-            return context.getResources().getBoolean(R.bool.config_showNavigationBar);
+            return hasDefaultDisplayNavigationBar(context);
         } else {
             boolean isUntrustedVirtualDisplay = info.type == Display.TYPE_VIRTUAL
                     && info.ownerUid != SYSTEM_UID;

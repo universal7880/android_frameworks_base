@@ -507,6 +507,8 @@ public class CommandQueue extends IStatusBar.Stub implements
          */
         default void setNavigationBarLumaSamplingEnabled(int displayId, boolean enable) {}
 
+        default void onNavigationBarAvailabilityChanged(int displayId) {}
+
         /**
          * @see IStatusBar#requestTileServiceListeningState
          */
@@ -1354,6 +1356,15 @@ public class CommandQueue extends IStatusBar.Stub implements
         synchronized (mLock) {
             mHandler.obtainMessage(MSG_SUPPRESS_AMBIENT_DISPLAY, suppress).sendToTarget();
         }
+    }
+
+    @Override
+    public void onNavigationBarAvailabilityChanged(int displayId) {
+        mHandler.post(() -> {
+            for (Callbacks callback : mCallbacks) {
+                callback.onNavigationBarAvailabilityChanged(displayId);
+            }
+        });
     }
 
     @Override

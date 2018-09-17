@@ -314,6 +314,20 @@ public class NavigationBarControllerImpl implements
         }
 
         @Override
+        public void onNavigationBarAvailabilityChanged(int displayId) {
+            mHasNavBarOrTaskbar.delete(displayId);
+            if (displayId != mContext.getDisplayId()) {
+                return;
+            }
+            if (canCreateNavBarOrTaskBar(displayId)) {
+                updateNavbarForTaskbar();
+            } else {
+                removeNavigationBar(displayId);
+                mTaskbarDelegate.destroy();
+            }
+        }
+
+        @Override
         public void setNavigationBarLumaSamplingEnabled(int displayId, boolean enable) {
             final NavigationBar navigationBar = getNavigationBar(displayId);
             if (navigationBar != null) {

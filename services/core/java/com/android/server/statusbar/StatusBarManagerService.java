@@ -920,6 +920,16 @@ public class StatusBarManagerService extends IStatusBarService.Stub implements D
         }
 
         @Override
+        public void onNavigationBarAvailabilityChanged(int displayId) {
+            final IStatusBar bar = mBar;
+            if (bar != null) {
+                try {
+                    bar.onNavigationBarAvailabilityChanged(displayId);
+                } catch (RemoteException ex) { }
+            }
+        }
+
+        @Override
         public void setNavigationBarLumaSamplingEnabled(int displayId, boolean enable) {
             if (isVisibleBackgroundUserOnDisplay(displayId)) {
                 if (SPEW) {
